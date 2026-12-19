@@ -1,28 +1,98 @@
 # SHA-256 File Integrity Checker
 
-A lightweight Python utility that calculates SHA-256 cryptographic hashes for files inside a local directory, stores a JSON baseline, and detects modified, newly added, or deleted files across runs.
+A beginner-friendly Python file integrity monitor. It creates a baseline of SHA-256 hashes for files in a folder and compares later snapshots to identify added, modified, and deleted files.
 
-## Legal and Ethical Disclaimer
+## Week 2 features
 
-**Important:** Scanning, monitoring, or testing systems, networks, or directories that you do not own or do not have explicit written permission to access is illegal and unethical. This tool is built strictly for educational purposes and is configured to monitor only my own local test directory (`test_folder`).
+- Recursively scans the target folder, including subfolders.
+- Saves file paths and SHA-256 hashes in `baseline.json`.
+- Uses relative paths, so the project can be moved.
+- Provides separate `baseline` and `check` commands.
+- Reports added, modified, and deleted files separately.
+- Includes automated tests using `pytest` and temporary directories.
 
-## How It Works
-
-1. **Binary Chunked Reading:** Files are opened in binary mode (`"rb"`) and read in `4096`-byte chunks so the script works on any file type without exhausting system memory.
-2. **Cryptographic Hashing (`SHA-256`):** Each file produces a unique 64-character hexadecimal fingerprint. Due to the **avalanche effect**, changing even a single character in a file generates a completely different hash.
-3. **Baseline Comparison:**
-   - **First Run:** Computes hashes for all files in `test_folder` and saves them to `baseline.json`.
-   - **Subsequent Runs:** Compares current file hashes against `baseline.json` and flags files as `[OK]`, `[MODIFIED]`, `[NEW FILE]`, or `[DELETED]`.
-4. **Error Handling:** Gracefully catches missing or unreadable file errors (`OSError`) without crashing the scan.
-
-## Project Structure
+## Project structure
 
 ```text
 SHA256-File-Integrity/
-├── integrity_checker.py   # Main Python hashing & comparison script
-├── baseline.json          # Auto-generated JSON baseline of file hashes
-├── README.md              # Project documentation & ethical disclaimer
-└── test_folder/           # Local directory containing sample test files
-    ├── file1.txt
-    ├── file2.txt
-    └── ...
+├── hash_checker.py
+├── baseline.json
+├── README.md
+├── requirements.txt
+├── test_folder/
+│   ├── file1.txt
+│   ├── file2.txt
+│   └── subfolder/
+│       └── nested_file.txt
+└── tests/
+    └── test_hash_checker.py
+```
+
+## Requirements
+
+- Python 3.8 or newer
+- pytest (for running tests)
+
+Install the test dependency:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Usage
+
+Run commands from the project directory.
+
+### 1. Create or refresh the baseline
+
+```bash
+python hash_checker.py baseline
+```
+
+This scans `test_folder` recursively and saves the snapshot to `baseline.json`.
+
+### 2. Check for changes
+
+```bash
+python hash_checker.py check
+```
+
+The report has separate sections for:
+
+- **Added:** files that are present now but were not in the baseline.
+- **Modified:** files whose SHA-256 hash differs from the baseline.
+- **Deleted:** files that were in the baseline but are no longer present.
+
+The `check` command does not automatically update the baseline. This lets you compare future checks against the same saved snapshot. Run `baseline` again when you intentionally want to accept the current folder as the new baseline.
+
+### Optional: choose another folder or baseline file
+
+```bash
+python hash_checker.py baseline --folder path/to/folder --baseline-file path/to/baseline.json
+python hash_checker.py check --folder path/to/folder --baseline-file path/to/baseline.json
+```
+
+## Testing
+
+Run all automated tests:
+
+```bash
+python -m pytest -v
+```
+
+The tests use pytest's `tmp_path` fixture, so they create temporary test folders and do not alter your real `test_folder` or `baseline.json`.
+
+## Manual test
+
+1. Run `python hash_checker.py baseline`.
+2. Run `python hash_checker.py check` without changing anything. All three sections should show `None`.
+3. Add a new text file inside `test_folder`.
+4. Edit the contents of an existing file.
+5. Delete another file.
+6. Run `python hash_checker.py check` again. The three changes should appear in their respective sections.
+
+Use your own test files in `test_folder` for this exercise.
+
+## Legal and ethical note
+
+Use this tool only on files and folders you own or have explicit permission to monitor. This project is for educational purposes and is not intended for unauthorized access or monitoring.

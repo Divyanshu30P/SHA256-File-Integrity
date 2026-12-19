@@ -1,1 +1,1 @@
-Python is interesting.
+This is sample file 2. Try editing this file.

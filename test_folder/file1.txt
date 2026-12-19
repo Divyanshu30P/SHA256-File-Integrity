@@ -1,1 +1,1 @@
-Hello World
+This is sample file 1 for SHA-256 integrity testing.
